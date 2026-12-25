@@ -43,7 +43,17 @@ def get_model() -> SentenceTransformer:
 _PUNCT_RE = re.compile(r"""[?!.,;:…“”"«»()\[\]{}<>/\\|@#*_~^]+""")
 
 
+def _tr_lower(text: str) -> str:
+    """Turkce-duyarli kucuk harf: 'I'->'ı', 'İ'->'i' (Python lower()'in
+    aksine). Boylece 'MERHABA'/'Merhaba'/'merhaba' ayni metne iner."""
+    return text.replace("I", "ı").replace("İ", "i").lower()
+
+
 def clean_for_embedding(text: str) -> str:
+    # Buyuk/kucuk harf eslesmeyi bozmasin diye normalize et (keyword tarafiyla
+    # tutarli). Hem Q&A eklerken hem gelen mesajda uygulandigi icin 'MERHABA'
+    # ile 'merhaba' ayni embedding'i uretir.
+    text = _tr_lower(text)
     text = _PUNCT_RE.sub(" ", text)
     return re.sub(r"\s+", " ", text).strip()
 
